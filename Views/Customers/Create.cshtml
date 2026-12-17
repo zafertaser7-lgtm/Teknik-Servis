@@ -1,0 +1,12 @@
+﻿@model TeknikServis.Models.Customer
+<h1>Yeni müşteri</h1>
+<form asp-action="Create" method="post" style="max-width:400px">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label>Ad soyad</label>
+    <input asp-for="FullName" class="form-control mb-2" />
+    <label>Telefon</label>
+    <input asp-for="Phone" class="form-control mb-2" />
+    <label>E-posta</label>
+    <input asp-for="Email" class="form-control mb-3" />
+    <button class="btn btn-success">Kaydet</button>
+</form>

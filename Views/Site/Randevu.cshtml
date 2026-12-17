@@ -1,0 +1,161 @@
+﻿@model AppointmentCreateViewModel
+
+<partial name="_SiteMenu" />
+
+<div class="appointment-container">
+    <h1>Teknik Servis Randevusu</h1>
+    <p>Size uygun çalışanı, tarihi ve saati seçerek randevu talebinizi oluşturun.</p>
+
+    <form asp-action="Randevu" method="post">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All" class="validation-message"></div>
+
+        <label asp-for="FullName">Ad Soyad</label>
+        <input asp-for="FullName" placeholder="Adınız ve soyadınız" />
+        <span asp-validation-for="FullName"></span>
+
+        <label asp-for="Phone">Telefon</label>
+        <input asp-for="Phone" placeholder="05XX XXX XX XX" />
+        <span asp-validation-for="Phone"></span>
+
+        <label asp-for="DeviceInfo">Cihaz</label>
+        <input asp-for="DeviceInfo" placeholder="Örn. Samsung Galaxy A54" />
+        <span asp-validation-for="DeviceInfo"></span>
+
+        <label asp-for="Problem">Arıza açıklaması</label>
+        <textarea asp-for="Problem" rows="4"
+                  placeholder="Cihazınızda yaşadığınız sorunu açıklayın."></textarea>
+        <span asp-validation-for="Problem"></span>
+
+        <label asp-for="EmployeeId">Teknik çalışan seçin</label>
+        <select asp-for="EmployeeId" asp-items="ViewBag.Employees" id="EmployeeId">
+            <option value="">Çalışan seçin</option>
+        </select>
+        <span asp-validation-for="EmployeeId"></span>
+
+        <label asp-for="AppointmentDate">Randevu tarihi</label>
+        <input asp-for="AppointmentDate" type="date"
+               min="@DateTime.Today.ToString("yyyy-MM-dd")"
+               id="AppointmentDate" />
+        <span asp-validation-for="AppointmentDate"></span>
+
+        <label asp-for="StartHour">Müsait saatler</label>
+        <select asp-for="StartHour" id="StartHour" disabled>
+            <option value="">Önce çalışan ve tarih seçin</option>
+        </select>
+        <span asp-validation-for="StartHour"></span>
+
+        <button type="submit" class="appointment-submit">
+            Randevu talebi gönder
+        </button>
+    </form>
+</div>
+
+<style>
+    .appointment-container {
+        max-width: 650px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 14px;
+        box-shadow: 0 5px 25px rgba(0,0,0,.07);
+    }
+
+        .appointment-container label {
+            display: block;
+            margin: 17px 0 7px;
+            font-weight: 600;
+        }
+
+        .appointment-container input,
+        .appointment-container select,
+        .appointment-container textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d9dfe7;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+    .appointment-submit {
+        width: 100%;
+        margin-top: 25px;
+        padding: 14px;
+        border: 0;
+        border-radius: 8px;
+        background: #1769aa;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .appointment-container span,
+    .validation-message {
+        color: #c0392b;
+        font-size: 13px;
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const employeeSelect = document.getElementById("EmployeeId");
+        const dateInput = document.getElementById("AppointmentDate");
+        const hourSelect = document.getElementById("StartHour");
+
+        const availabilityUrl = '@Url.Action("MusaitSaatler", "Site")';
+
+        async function loadAvailableHours() {
+            hourSelect.innerHTML = "";
+            hourSelect.disabled = true;
+
+            const employeeId = employeeSelect.value;
+            const date = dateInput.value;
+
+            if (!employeeId || !date) {
+                hourSelect.add(new Option("Önce çalışan ve tarih seçin", ""));
+                return;
+            }
+
+            hourSelect.add(new Option("Saatler yükleniyor...", ""));
+
+            try {
+                const url = `${availabilityUrl}?employeeId=${employeeId}&date=${encodeURIComponent(date)}`;
+                const response = await fetch(url);
+
+                if (!response.ok)
+                    throw new Error("Müsait saatler alınamadı.");
+
+                const hours = await response.json();
+                hourSelect.innerHTML = "";
+
+                if (hours.length === 0) {
+                    hourSelect.add(new Option("Müsait saat bulunmuyor", ""));
+                    return;
+                }
+
+                hourSelect.add(new Option("Saat seçin", ""));
+
+                hours.forEach(hour => {
+                    const start = String(hour).padStart(2, "0");
+                    const end = String(hour + 1).padStart(2, "0");
+
+                    hourSelect.add(
+                        new Option(`${start}:00 - ${end}:00`, hour)
+                    );
+                });
+
+                hourSelect.disabled = false;
+            }
+            catch (error) {
+                hourSelect.innerHTML = "";
+                hourSelect.add(new Option("Saatler yüklenemedi", ""));
+            }
+        }
+
+        employeeSelect.addEventListener("change", loadAvailableHours);
+        dateInput.addEventListener("change", loadAvailableHours);
+    </script>
+}

@@ -1,0 +1,30 @@
+﻿@model List<Part>
+<h1>Yedek parça stoğu</h1>
+<a asp-action="Create">+ Yeni parça</a>
+<table>
+    <tr><th>Parça</th><th>Stok</th><th>Birim fiyat</th><th>Stok ekle</th></tr>
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td>@p.Name</td>
+            <td>
+                @if (p.Stock <= p.MinStock)
+                {
+                    <span class="badge ParcaBekliyor">@p.Stock (az kaldı)</span>
+                }
+                else
+                {
+
+                    <span class="badge Hazir">@p.Stock</span>
+                }
+            </td>
+            <td>@p.UnitPrice.ToString("N0") ₺</td>
+            <td>
+                <form asp-action="Restock" asp-route-id="@p.Id" method="post" style="flex-direction:row;gap:6px">
+                    <input name="amount" type="number" min="1" value="1" style="width:80px" />
+                    <button>Ekle</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>

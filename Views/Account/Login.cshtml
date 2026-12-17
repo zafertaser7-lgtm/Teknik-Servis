@@ -1,0 +1,34 @@
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Config
+<div class="split">
+    <section class="showcase">
+        <h2>Servisinizi tek ekrandan yönetin.</h2>
+        <p>Müşteri, cihaz ve arıza kayıtlarını takip edin, durumu anında güncelleyin.</p>
+        <div class="mock">
+            <div><span>#103 Dizüstü</span><span class="badge Hazir">Hazır</span></div>
+            <div><span>#102 Telefon</span><span class="badge ParcaBekliyor">Parça bekliyor</span></div>
+            <div><span>#101 Yazıcı</span><span class="badge Inceleniyor">İnceleniyor</span></div>
+        </div>
+    </section>
+    <section class="panel">
+        <div class="box">
+            <div class="logo">TeknikServis</div>
+            <p class="sub">Devam etmek için giriş yapın.</p>
+            @if (ViewBag.Message != null)
+            {
+                <div class="alert">@ViewBag.Message</div>
+            }
+            <form asp-action="Login" method="post">
+                <input name="userName" placeholder="Kullanıcı adı veya e-posta" required />
+                <input name="password" type="password" placeholder="Şifre" required />
+                <button>Giriş yap</button>
+            </form>
+            <div class="or">VEYA</div>
+            @if (!string.IsNullOrEmpty(Config["Google:ClientId"]))
+            {
+                <form asp-action="Google" method="post"><button class="ghost">Google ile devam et</button></form>
+            }
+        </div>
+        <div class="box small">Hesabın yok mu? <a asp-action="Register">Kaydol</a></div>
+        <div class="foot">© 2026 TeknikServis</div>
+    </section>
+</div>

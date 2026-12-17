@@ -1,0 +1,39 @@
+﻿@model ServiceTicket
+<h1>Kayıt #@Model.Id: @Model.Status</h1>
+<p>@Model.Device!.Customer!.FullName, @Model.Device.Brand @Model.Device.Model</p>
+<div class="complaint"><small>Müşteri şikayeti</small>@Model.Problem</div>
+<form asp-action="ChangeStatus" asp-route-id="@Model.Id" method="post">
+    <select name="status">
+        @foreach (var s in Enum.GetValues<TicketStatus>())
+        {
+            <option value="@s" selected="@(s == Model.Status)">@s</option>
+        }
+    </select>
+    <input name="note" placeholder="Not" maxlength="300" />
+    <button>Durumu güncelle</button>
+</form>
+<h2>Geçmiş</h2>
+<ul class="timeline">
+@{
+    var used = (List<TicketPart>)ViewBag.Used;
+    var parts = (List<Part>)ViewBag.Parts;
+}
+    <h2>Kullanılan parçalar</h2>
+    <table>
+        <tr><th>Parça</th><th>Adet</th><th>Tutar</th></tr>
+        @foreach (var u in used)
+        {
+            <tr><td>@u.Part!.Name</td><td>@u.Quantity</td><td>@((u.Quantity * u.UnitPrice).ToString("N0")) ₺</td></tr>
+        }
+        <tr><th colspan="2">Toplam</th><th>@used.Sum(u => u.Quantity * u.UnitPrice).ToString("N0") ₺</th></tr>
+    </table>
+    <form asp-action="AddPart" asp-route-id="@Model.Id" method="post" style="margin-top:16px">
+        <select name="partId">
+            @foreach (var p in parts)
+            {
+                <option value="@p.Id">@p.Name (stok: @p.Stock)</option>
+            }
+        </select>
+        <input name="quantity" type="number" min="1" value="1" />
+        <button>Parça kullan</button>
+    </form>

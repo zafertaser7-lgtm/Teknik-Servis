@@ -1,0 +1,22 @@
+﻿@model TeknikServis.Models.NewTicket
+
+<h1>Yeni servis kaydı</h1>
+<form asp-action="Create" method="post" style="max-width:400px">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label>Müşteri</label>
+    <select asp-for="CustomerId" class="form-select mb-2"
+            asp-items='new SelectList(ViewBag.Customers, "Id", "FullName")'>
+        <option value="0">Seçin</option>
+    </select>
+    <label>Marka</label>
+    <input asp-for="Brand" class="form-control mb-2" />
+    <label>Model</label>
+    <input asp-for="Model" class="form-control mb-2" />
+    <label>Seri no</label>
+    <input asp-for="SerialNumber" class="form-control mb-2" />
+    <label>Müşterinin şikayeti</label>
+    <textarea asp-for="Problem" rows="4" maxlength="500" required
+         placeholder="Müşteri sorunu nasıl anlattı? (ör. açılmıyor, ekran kırık)"></textarea> 
+              <textarea asp-for="Problem" class="form-control mb-3"></textarea>
+    <button class="btn btn-success">Kaydı aç</button>
+</form>

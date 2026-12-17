@@ -1,0 +1,10 @@
+﻿@model Part
+<h1>Yeni parça</h1>
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="All"></div>
+    <label>Parça adı</label><input asp-for="Name" required />
+    <label>Stok</label><input asp-for="Stock" min="0" />
+    <label>Uyarı seviyesi</label><input asp-for="MinStock" min="0" />
+    <label>Birim fiyat (₺, tam sayı)</label><input asp-for="UnitPrice" step="1" min="0" />
+    <button>Kaydet</button>
+</form>

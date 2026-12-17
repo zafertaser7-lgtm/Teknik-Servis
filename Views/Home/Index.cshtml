@@ -1,0 +1,40 @@
+﻿@model List<ServiceTicket>
+<div class="hero photo">
+    <h1>Merhaba, @User.Identity!.Name</h1>
+    <p>Serviste şu an toplam @Model.Count kayıt var.</p>
+</div>
+
+<div class="cards">
+    @foreach (var s in Enum.GetValues<TicketStatus>())
+    {
+        @if ((int)ViewBag.Low > 0)
+        {
+            <div class="alert">Stoğu azalan @ViewBag.Low parça var. <a href="/Parts">Stoğa bak</a></div>
+        }
+    }
+</div>
+
+<div class="bar">
+    @foreach (var s in Enum.GetValues<TicketStatus>())
+    {
+        var n = Model.Count(t => t.Status == s);
+        if (n > 0)
+        {
+            <span class="@s" style="flex:@n"></span>
+        }
+    }
+</div>
+
+<h2>Son kayıtlar</h2>
+<table>
+    <tr><th>No</th><th>Müşteri</th><th>Cihaz</th><th>Durum</th></tr>
+    @foreach (var t in Model.Take(5))
+    {
+        <tr>
+            <td><a asp-controller="Tickets" asp-action="Details" asp-route-id="@t.Id">#@t.Id</a></td>
+            <td>@t.Device!.Customer!.FullName</td>
+            <td>@t.Device.Brand @t.Device.Model</td>
+            <td><span class="badge @t.Status">@t.Status</span></td>
+        </tr>
+    }
+</table>

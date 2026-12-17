@@ -1,0 +1,136 @@
+﻿@model List<Appointment>
+
+<h1>Randevu Yönetimi</h1>
+@if (TempData["RandevuMesaji"] != null)
+{
+    <div class="alert">
+        @TempData["RandevuMesaji"]
+    </div>
+}
+<div class="appointment-admin">
+    @if (Model.Count == 0)
+    {
+        <p>Henüz randevu talebi bulunmuyor.</p>
+    }
+    else
+    {
+        @foreach (var a in Model.OrderBy(x => x.StartAt))
+        {
+            <div class="appointment-card">
+                <div class="appointment-details">
+                    <h3>@a.FullName</h3>
+                    <p><strong>Telefon:</strong> @a.Phone</p>
+                    <p><strong>Cihaz:</strong> @a.DeviceInfo</p>
+                    <p><strong>Sorun:</strong> @a.Problem</p>
+                    <p><strong>Çalışan:</strong> @(a.Employee?.FullName ?? "Eski kayıt")</p>
+                    <p><strong>Tarih:</strong> @(a.StartAt?.ToString("dd.MM.yyyy") ?? a.PreferredDate.ToString("dd.MM.yyyy"))</p>
+                    <p><strong>Saat:</strong> @(a.StartAt?.ToString("HH:mm") ?? "Belirtilmemiş") - @(a.EndAt?.ToString("HH:mm") ?? "")</p>
+                    <p><strong>Durum:</strong> @a.Status</p>
+
+                    @if (!string.IsNullOrWhiteSpace(a.AdminNote))
+                    {
+                        <p class="admin-note"><strong>Yönetici notu:</strong> @a.AdminNote</p>
+                    }
+                </div>
+
+                @if (a.Status == AppointmentStatus.Bekliyor)
+                {
+                    <div class="appointment-actions">
+                        <form asp-action="SetStatus" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@a.Id" />
+                            <input type="hidden" name="status" value="Onaylandi" />
+                            <button type="submit" class="approve-button">Onayla</button>
+                        </form>
+
+                        <form asp-action="SetStatus" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@a.Id" />
+                            <input type="hidden" name="status" value="Reddedildi" />
+
+                            <textarea name="adminNote" maxlength="500"
+                          placeholder="Müşteriye gönderilecek ret açıklaması"
+                          required></textarea>
+
+                            <button type="submit" class="reject-button">Reddet</button>
+                        </form>
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>
+
+<style>
+    .appointment-admin {
+        display: grid;
+        gap: 18px;
+    }
+
+    .appointment-card {
+        padding: 22px;
+        border: 1px solid #e1e5eb;
+        border-radius: 12px;
+        background: white;
+    }
+
+    .appointment-details p {
+        margin: 8px 0;
+    }
+
+    .appointment-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 20px;
+        align-items: end;
+    }
+
+        .appointment-actions form {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .appointment-actions button {
+            width: 100%;
+            min-height: 44px;
+            border: 0;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+    .approve-button {
+        background: #198754;
+    }
+
+    .reject-button {
+        background: #dc3545;
+    }
+
+
+    .appointment-actions textarea {
+        width: 100%;
+        min-height: 75px;
+        padding: 10px;
+        border: 1px solid #d9dfe7;
+        border-radius: 8px;
+        resize: vertical;
+        box-sizing: border-box;
+    }
+
+    .admin-note {
+        padding: 10px;
+        background: #fff4e5;
+        border-radius: 7px;
+    }
+
+    @@media (max-width: 600px) {
+        .appointment-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

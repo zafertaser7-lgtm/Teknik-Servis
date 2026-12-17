@@ -1,0 +1,11 @@
+﻿@model List<TeknikServis.Models.Customer>
+<h1>Müşteriler</h1>
+<a asp-action="Create" class="btn btn-primary">Yeni müşteri</a>
+
+<table class="table mt-3">
+    <tr><th>Ad soyad</th><th>Telefon</th><th>E-posta</th></tr>
+    @foreach (var c in Model)
+    {
+        <tr><td>@c.FullName</td><td>@c.Phone</td><td>@c.Email</td></tr>
+    }
+</table>
